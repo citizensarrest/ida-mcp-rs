@@ -61,6 +61,13 @@ fn check_ida_version() -> Option<String> {
     }
 }
 
+/// Preflight the IDA license before opening a database.
+///
+/// On IDA 9.4 the private license-manager ABI changed and idalib no longer
+/// probes it: `is_valid_license()` returns `true` and `license_end_date()`
+/// returns `None`, so this preflight becomes a no-op (IDA still enforces
+/// licensing itself during database open). On 9.2/9.3 it still reports
+/// invalid/expired licenses up front.
 fn check_license_expiry() -> Result<(), String> {
     if let Ok(false) = idalib::is_valid_license() {
         return Err(
@@ -1497,13 +1504,13 @@ mod tests {
         assert!(msg.contains("IDA 9.x"), "{msg}");
     }
 
-    /// IDA 9.3 returns product version 9.0.260213 — the minor=0 must
-    /// NOT trigger a mismatch when SDK_VERSION is (9, 3). Issue #9.
+    /// IDA 9.4 returns product version 9.0.260610 — the minor=0 must
+    /// NOT trigger a mismatch when SDK_VERSION is (9, 4). Issue #9.
     #[test]
-    fn product_minor_zero_does_not_mismatch_sdk_minor_three() {
-        // sdk_major=9 (from SDK_VERSION=(9,3)), runtime major=9
-        // (from get_library_version returning 9.0.260213).
-        // The minor versions differ (3 vs 0) but we only compare major.
+    fn product_minor_zero_does_not_mismatch_sdk_minor() {
+        // sdk_major=9 (from SDK_VERSION=(9,4)), runtime major=9
+        // (from get_library_version returning 9.0.260610).
+        // The minor versions differ (4 vs 0) but we only compare major.
         assert!(check_version_mismatch(9, 9).is_none());
     }
 }

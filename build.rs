@@ -7,7 +7,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !ida_path.exists() || !idalib_path.exists() {
         if idalib_build::requires_local_ida_install() {
             return Err(
-                "IDA installation not found; Linux arm64 builds require a local IDA 9.3 install because the SDK does not ship arm64 Linux stub libraries".into(),
+                "IDA installation not found; Linux arm64 builds require a local IDA 9.4 install because the SDK does not ship arm64 Linux stub libraries".into(),
             );
         }
         println!("cargo::warning=IDA installation not found, using SDK stubs");
@@ -49,10 +49,15 @@ fn set_rpath(install_path: &Path) {
     // Always add the specified install path first
     add_rpath(install_path);
 
-    // Add common default paths as fallbacks (IDA 9.2 and 9.3 variants)
+    // Add common default paths as fallbacks (IDA 9.2, 9.3 and 9.4 variants)
     if os == "macos" {
         // Common macOS IDA installation paths (all editions)
         let default_paths = [
+            // IDA 9.4 paths
+            "/Applications/IDA Professional 9.4.app/Contents/MacOS",
+            "/Applications/IDA Pro 9.4.app/Contents/MacOS",
+            "/Applications/IDA Home 9.4.app/Contents/MacOS",
+            "/Applications/IDA Essential 9.4.app/Contents/MacOS",
             // IDA 9.3 paths
             "/Applications/IDA Professional 9.3.app/Contents/MacOS",
             "/Applications/IDA Pro 9.3.app/Contents/MacOS",
@@ -74,6 +79,12 @@ fn set_rpath(install_path: &Path) {
         // Common Linux IDA installation paths
         let home = env::var("HOME").unwrap_or_else(|_| "/home/user".to_string());
         let default_paths = [
+            // IDA 9.4 paths
+            format!("{}/idapro-9.4", home),
+            format!("{}/ida-pro-9.4", home),
+            "/opt/idapro-9.4".to_string(),
+            "/opt/ida-pro-9.4".to_string(),
+            "/usr/local/idapro-9.4".to_string(),
             // IDA 9.3 paths
             format!("{}/idapro-9.3", home),
             format!("{}/ida-pro-9.3", home),

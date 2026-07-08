@@ -42,7 +42,13 @@ package-artifacts:
             'ida_dir="${IDADIR:-}"' \
             'runtime_home="${SNAP_REAL_HOME:-${HOME:-}}"' \
             'if [ -z "$ida_dir" ] && [ -n "$runtime_home" ]; then' \
-            '    ida_dir="${runtime_home}/ida-pro-9.3"' \
+            '    for v in 9.4 9.3 9.2; do' \
+            '        if [ -d "${runtime_home}/ida-pro-${v}" ]; then' \
+            '            ida_dir="${runtime_home}/ida-pro-${v}"' \
+            '            break' \
+            '        fi' \
+            '    done' \
+            '    ida_dir="${ida_dir:-${runtime_home}/ida-pro-9.4}"' \
             'fi' \
             'if [ -n "$ida_dir" ]; then' \
             '    export LD_LIBRARY_PATH="${ida_dir}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"' \

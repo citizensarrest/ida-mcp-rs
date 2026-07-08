@@ -27,7 +27,7 @@ pub(crate) fn escape_python_string(s: &str) -> String {
 
 /// Build the IDA `-T` file type string for a dyld_shared_cache.
 ///
-/// IDA 9.3 offers two DSC loader modes:
+/// IDA 9.x offers two DSC loader modes:
 /// - `"(select module(s))"` — loads specific modules (was `"(single module)"` in IDA 8)
 /// - `"(complete image)"` — loads the entire DSC
 ///
@@ -63,15 +63,19 @@ pub fn find_idat() -> Result<PathBuf, ToolError> {
     // Platform defaults
     let candidates: &[&str] = if cfg!(target_os = "macos") {
         &[
+            "/Applications/IDA Professional 9.4.app/Contents/MacOS/idat",
+            "/Applications/IDA Pro 9.4.app/Contents/MacOS/idat",
             "/Applications/IDA Professional 9.3.app/Contents/MacOS/idat",
-            "/Applications/IDA Professional 9.0.app/Contents/MacOS/idat",
             "/Applications/IDA Pro 9.3.app/Contents/MacOS/idat",
+            "/Applications/IDA Professional 9.0.app/Contents/MacOS/idat",
             "/Applications/IDA Pro 9.0.app/Contents/MacOS/idat",
         ]
     } else if cfg!(target_os = "linux") {
         &["/opt/ida/idat", "/opt/idapro/idat"]
     } else if cfg!(target_os = "windows") {
         &[
+            r"C:\Program Files\IDA Professional 9.4\idat.exe",
+            r"C:\Program Files\IDA Pro 9.4\idat.exe",
             r"C:\Program Files\IDA Professional 9.3\idat.exe",
             r"C:\Program Files\IDA Pro 9.3\idat.exe",
             r"C:\Program Files\IDA Professional 9.0\idat.exe",
